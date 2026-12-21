@@ -15,7 +15,7 @@
 <style>
 :root{--bg:#f4efe2;--fg:#2e2e30;--dim:#7d786c;--line:#ddd6c4;--card:#ebe5d3;--acc:#d4ff4f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22300%22 viewBox=%220 0 300 300%22%3E%3Cg fill=%22none%22 stroke=%22%232e2e30%22 stroke-opacity=%220.075%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cg transform=%22translate(62 58) rotate(-28) scale(1)%22%3E%3Crect x=%22-24%22 y=%22-13%22 width=%229%22 height=%2226%22 rx=%223%22/%3E%3Crect x=%2215%22 y=%22-13%22 width=%229%22 height=%2226%22 rx=%223%22/%3E%3Crect x=%22-33%22 y=%22-8%22 width=%229%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%2224%22 y=%22-8%22 width=%229%22 height=%2216%22 rx=%223%22/%3E%3Cpath d=%22M-15 0H15%22/%3E%3C/g%3E%3Cg transform=%22translate(215 48) rotate(14) scale(1)%22%3E%3Ccircle cx=%220%22 cy=%227%22 r=%2217%22/%3E%3Cpath d=%22M-9 -7V-15a9 9 0 0 1 18 0V-7%22/%3E%3Cpath d=%22M-8 14a9 9 0 0 0 8 5%22/%3E%3C/g%3E%3Cg transform=%22translate(150 150) rotate(-8) scale(0.9)%22%3E%3Ccircle cx=%220%22 cy=%223%22 r=%2217%22/%3E%3Crect x=%22-4%22 y=%22-19%22 width=%228%22 height=%224%22 rx=%221.5%22/%3E%3Cpath d=%22M0 -15V-12M0 3L7 -4M13 -9l4 -4M0 -9V-7M0 13V15M-10 3H-12M12 3H10%22/%3E%3C/g%3E%3Cg transform=%22translate(52 215) rotate(16) scale(1)%22%3E%3Ccircle cx=%220%22 cy=%227%22 r=%2217%22/%3E%3Cpath d=%22M-9 -7V-15a9 9 0 0 1 18 0V-7%22/%3E%3Cpath d=%22M-8 14a9 9 0 0 0 8 5%22/%3E%3C/g%3E%3Cg transform=%22translate(235 205) rotate(32) scale(0.85)%22%3E%3Crect x=%22-24%22 y=%22-13%22 width=%229%22 height=%2226%22 rx=%223%22/%3E%3Crect x=%2215%22 y=%22-13%22 width=%229%22 height=%2226%22 rx=%223%22/%3E%3Crect x=%22-33%22 y=%22-8%22 width=%229%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%2224%22 y=%22-8%22 width=%229%22 height=%2216%22 rx=%223%22/%3E%3Cpath d=%22M-15 0H15%22/%3E%3C/g%3E%3Cg transform=%22translate(130 262) rotate(-14) scale(0.8)%22%3E%3Ccircle cx=%220%22 cy=%223%22 r=%2217%22/%3E%3Crect x=%22-4%22 y=%22-19%22 width=%228%22 height=%224%22 rx=%221.5%22/%3E%3Cpath d=%22M0 -15V-12M0 3L7 -4M13 -9l4 -4M0 -9V-7M0 13V15M-10 3H-12M12 3H10%22/%3E%3C/g%3E%3Cg transform=%22translate(285 125) rotate(-20) scale(0.7)%22%3E%3Ccircle cx=%220%22 cy=%227%22 r=%2217%22/%3E%3Cpath d=%22M-9 -7V-15a9 9 0 0 1 18 0V-7%22/%3E%3Cpath d=%22M-8 14a9 9 0 0 0 8 5%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0/300px 300px;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 24px)}
 .screen.on{display:flex}
@@ -40,8 +40,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #setup .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 #setup .presets button{border:1px solid var(--line);border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;gap:4px;align-items:center;background:var(--card)}
 #setup .presets button.sel{border-color:var(--fg)}
-#setup .presets strong{font-size:20px;font-variant-numeric:tabular-nums}
+#setup .presets strong{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #setup .presets span{font-size:13px;color:var(--dim)}
+#setup .voice{align-self:center;color:var(--dim);font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:6px 10px}
 #setup .go{margin-top:20px;height:68px;border-radius:34px;background:var(--acc);color:#000;font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 #setup .go:active{opacity:.85}
 </style>
@@ -57,6 +58,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="ctl"><button id="durM" aria-label="Moins">−</button><div class="val" id="durV">10 min</div><button id="durP" aria-label="Plus">+</button></div>
   </div>
   <div class="sum" id="sum"></div>
+  <button class="voice" id="voice" hidden></button>
 </div>
 <button class="go" id="go">Démarrer</button>
 </section>
@@ -155,16 +157,29 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     }catch(e){}
   }
   var ORD=['','Première','Deuxième','Troisième','Quatrième','Cinquième','Sixième','Septième','Huitième','Neuvième','Dixième','Onzième','Douzième','Treizième','Quatorzième','Quinzième','Seizième','Dix-septième','Dix-huitième','Dix-neuvième','Vingtième'];
+  var VN=null;try{VN=localStorage.getItem('sport-voice')}catch(e){}
+  function score(v){var n=v.name+' '+v.voiceURI,k=0;if(/^fr[-_]FR/i.test(v.lang))k+=10;if(/premium|enhanced|am[ée]lie|thomas|audrey|aur[ée]lie|siri|neural|natural|online/i.test(n))k+=8;if(/google/i.test(n))k+=5;if(/compact|eloquence|\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(n))k-=12;return k}
+  function frVoices(){try{return speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)}).sort(function(a,b){return score(b)-score(a)})}catch(e){return[]}}
+  function curVoice(){var l=frVoices();for(var i=0;i<l.length;i++)if(l[i].name===VN)return l[i];return l[0]}
+  function voiceLabel(){var b=$('voice'),l=frVoices();if(!l.length){b.hidden=true;return}b.hidden=false;b.textContent='Voix : '+curVoice().name.replace(/\s*\(.*\)/,'')+' ›'}
   function say(txt){
     try{
       var ss=window.speechSynthesis;if(!ss)return;
       ss.cancel();
-      var u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=1;u.volume=1;
-      var v=ss.getVoices().filter(function(x){return /^fr/i.test(x.lang)})[0];if(v)u.voice=v;
+      var u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=.96;u.pitch=1;u.volume=1;
+      var v=curVoice();if(v){u.voice=v;u.lang=v.lang}
       ss.speak(u);
     }catch(e){}
   }
   function sayRound(n){say(n<=20?ORD[n]+' série':'Série numéro '+n)}
+  $('voice').onclick=function(){
+    var l=frVoices();if(!l.length)return;
+    var c=curVoice(),i=l.indexOf(c);VN=l[(i+1)%l.length].name;
+    try{localStorage.setItem('sport-voice',VN)}catch(e){}
+    voiceLabel();sayRound(2);
+  };
+  try{speechSynthesis.onvoiceschanged=voiceLabel}catch(e){}
+  voiceLabel();setTimeout(voiceLabel,600);
   function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
   var wl=null;
   function lock(){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}catch(e){}}
