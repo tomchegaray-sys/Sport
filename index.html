@@ -85,6 +85,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #run .tag{font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 #run.flash .tag{color:#000}
 #run .big{font-size:min(38vw,190px,26vh);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#run .dbg{font-size:12px;color:var(--dim);opacity:.8;margin-top:6px;min-height:14px}
 #run .serie{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums}
 #run .bar{width:100%;height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:28px}
 #run .bar i{display:block;height:100%;width:0;background:var(--fg)}
@@ -109,6 +110,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="tag" id="tag">Prêt</div>
   <div class="big" id="big">5</div>
   <div class="serie" id="serie"></div>
+  <div class="dbg" id="dbg"></div>
 </div>
 <div class="bar"><i id="barI"></i></div>
 <div class="btns"><button id="pause">Pause</button><button id="stop">Arrêter</button></div>
@@ -171,6 +173,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   function beep(f,d,v){
     try{
       if(!ac)return;
+      if(ac.state!=='running')ac.resume();
       var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
       o.frequency.value=f;o.type='sine';o.connect(g);g.connect(ac.destination);
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.4,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);
@@ -198,7 +201,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     });
   }
   function playVoice(k,txt){
-    try{if(ac&&VB[k]&&typeof VB[k]==='object'){var src=ac.createBufferSource();src.buffer=VB[k];src.connect(ac.destination);src.start();return}}catch(e){}
+    try{if(ac&&ac.state!=='running')ac.resume();if(ac&&VB[k]&&typeof VB[k]==='object'){var src=ac.createBufferSource();src.buffer=VB[k];src.connect(ac.destination);src.start();return}}catch(e){}
     if(txt)say(txt);
   }
   function sayRound(n){setTimeout(function(){playVoice('s'+n,n<=20?ORD[n]+' série':null)},250)}
@@ -214,7 +217,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   function bgLabel(){$('bgBtn').textContent='Continuer en arrière-plan : '+(BG?'oui':'non')+' ›'}
   $('bgBtn').onclick=function(){BG=!BG;try{localStorage.setItem('sport-bg',BG?'1':'0')}catch(e){}bgLabel()};
   bgLabel();
-  function keepOn(){if(!BG)return;try{if(!keep){keep=new Audio('audio/silence.mp3');keep.loop=true;keep.setAttribute('playsinline','')}var p=keep.play();p&&p.catch&&p.catch(function(){})}catch(e){}}
+  function keepOn(){if(!BG)return;try{if(!keep){keep=new Audio('audio/silence.mp3');keep.loop=true;keep.setAttribute('playsinline','');keep.addEventListener('pause',function(){if(R.on&&!R.paused&&BG)setTimeout(keepOn,300)})}var p=keep.play();p&&p.catch&&p.catch(function(){})}catch(e){}}
   function keepOff(){try{keep&&keep.pause()}catch(e){}}
   function msSet(title,sub){
     if(!MS||!BG)return;
@@ -237,7 +240,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   // chrono
   var PREP=5,R={on:false,paused:false,tick:null};
   function startRun(){
-    try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
+    R.on=true;R.paused=false;keepOn();
+    try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();ac.onstatechange=function(){if(R.on&&!R.paused&&ac.state!=='running'){try{ac.resume()}catch(e){}}}}catch(e){}
     loadVoices();
     try{var w=new SpeechSynthesisUtterance(' ');w.volume=0;w.lang='fr-FR';window.speechSynthesis.speak(w)}catch(e){}
     R.iv=S.i;R.rounds=Math.max(1,Math.floor(S.m*60/S.i));R.total=R.rounds*R.iv;
@@ -249,6 +253,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   function flash(){var r=$('run');r.classList.add('flash');setTimeout(function(){r.classList.remove('flash')},450)}
   function loop(){
     var ms=Date.now()-R.t0;
+    $('dbg').textContent='son : '+(ac?ac.state:'-')+' · fond : '+(keep&&!keep.paused?'actif':'off');
     if(ms<0){
       var c=Math.ceil(-ms/1000);
       $('tag').textContent='Prêt';$('big').textContent=c;$('serie').textContent=R.rounds+' séries · '+fmt(R.iv);
@@ -277,6 +282,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     show('done');
   }
   function stop(){clearInterval(R.tick);R.on=false;unlock();keepOff();msClear();try{window.speechSynthesis.cancel()}catch(e){}show('setup')}
+  $('run').addEventListener('pointerdown',function(){try{if(ac&&ac.state!=='running')ac.resume();if(R.on&&!R.paused)keepOn()}catch(e){}});
   $('go').onclick=startRun;
   $('stop').onclick=stop;
   $('again').onclick=function(){show('setup')};
