@@ -16,7 +16,7 @@
 :root{--bg:#f4efe2;--fg:#2e2e30;--dim:#7d786c;--line:#ddd6c4;--card:#ebe5d3;--acc:#d4ff4f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 24px)}
 .screen.on{display:flex}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -148,6 +148,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     b.dataset.k=k;pr.appendChild(b);
   });
   function render(){
+    if(S.i>S.m*60)S.m=Math.ceil(S.i/60);
     $('intV').textContent=fmt(S.i);
     $('durV').textContent=S.m+' min';
     var n=Math.floor(S.m*60/S.i);
@@ -209,7 +210,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   var wl=null;
   function lock(){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}catch(e){}}
   function unlock(){try{wl&&wl.release();wl=null}catch(e){}}
-  document.addEventListener('visibilitychange',function(){if(!document.hidden&&R.on&&!R.paused)lock()});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&R.on&&!R.paused){lock();try{if(ac&&ac.state!=='running')ac.resume();keepOn()}catch(e){}}});
 
   // arrière-plan : son silencieux + commandes de l'écran verrouillé / Dynamic Island
   var BG=true;try{BG=localStorage.getItem('sport-bg')!=='0'}catch(e){}
@@ -273,7 +274,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   function flash(){var r=$('run');r.classList.add('flash');setTimeout(function(){r.classList.remove('flash')},450)}
   function loop(){
     var ms=Date.now()-R.t0;
-    $('dbg').textContent='son : '+(ac?ac.state:'-')+' · fond : '+(keepEl&&!keepEl.paused?(fb?'repli':'actif'):'off');
+    var bad=(ac&&ac.state!=='running')||(BG&&!fb&&keepEl&&keepEl.paused);
+    $('dbg').textContent=bad?'son interrompu · touche l\'écran pour le relancer':'';
     if(ms<0){
       var c=Math.ceil(-ms/1000);
       $('tag').textContent='Prêt';$('big').textContent=c;$('serie').textContent=R.rounds+' séries · '+fmt(R.iv);
