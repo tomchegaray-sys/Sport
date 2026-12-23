@@ -283,9 +283,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
     $('pause').textContent='Pause';
     show('run');lock();keepOn();msState('playing');
     clearInterval(R.tick);R.tick=setInterval(loop,100);loop();
+    if(!R.raf){R.raf=true;(function f(){if(R.on&&!R.paused)loop();requestAnimationFrame(f)})()}
   }
+  function put(id,v){var e=$(id);if(e._v!==v){e._v=v;e.textContent=v}}
   function setTag(txt,frac){
-    $('tag').textContent=txt;$('tag').style.display=txt?'':'none';
+    put('tag',txt);$('tag').style.display=txt?'':'none';
     $('ring').style.display=txt?'none':'';
     if(!txt)$('ringF').style.strokeDashoffset=(125.66*(1-Math.max(0,Math.min(1,frac)))).toFixed(2);
   }
@@ -293,11 +295,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
   function loop(){
     var ms=Date.now()-R.t0;
     var bad=(ac&&ac.state!=='running')||(BG&&!fb&&keepEl&&keepEl.paused);
-    $('dbg').textContent=bad?'son interrompu · touche l\'écran pour le relancer':'';
+    put('dbg',bad?'son interrompu · touche l\'écran pour le relancer':'');
     if(ms<0){
       var c=Math.ceil(-ms/1000);
-      setTag('Prêt');$('big').textContent=c;$('serie').textContent=R.rounds+' séries · '+fmt(R.iv);
-      $('elapsed').textContent='0:00';$('left').textContent=fmt(R.total)+' restant';$('barI').style.width='0';
+      setTag('Prêt');put('big',c);put('serie',R.rounds+' séries · '+fmt(R.iv));
+      put('elapsed','0:00');put('left',fmt(R.total)+' restant');$('barI').style.width='0';
       if(R.lastSec!==c){R.lastSec=c;msSet('Prêt','Sport');if(c<=5)beep(660,.12,.35)}
       return;
     }
@@ -307,11 +309,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
     if(round!==R.lastRound){R.lastRound=round;R.lastSec=null;beep(990,.5,.5);buzz([200,80,200]);flash();sayRound(round+1);msSet('Série '+(round+1)+' / '+R.rounds,'Toutes les '+fmt(R.iv)+' · Sport');msPos(t-round*R.iv)}
     if(R.lastSec!==sec){R.lastSec=sec;if(sec<=5&&sec>=1&&rem<R.iv-.5)beep(660,.12,.35)}
     setTag('',(t-round*R.iv)/R.iv);
-    $('big').textContent=fmt(sec);
-    $('serie').textContent='Série '+(round+1)+' / '+R.rounds;
-    $('elapsed').textContent=fmt(t);
-    $('left').textContent=fmt(R.total-t)+' restant';
-    $('barI').style.width=(t/R.total*100)+'%';
+    put('big',fmt(sec));
+    put('serie','Série '+(round+1)+' / '+R.rounds);
+    put('elapsed',fmt(t));
+    put('left',fmt(R.total-t)+' restant');
+    $('barI').style.width=(t/R.total*100).toFixed(2)+'%';
   }
   function finish(){
     clearInterval(R.tick);R.on=false;unlock();
