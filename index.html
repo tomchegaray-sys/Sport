@@ -31,9 +31,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 #setup .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px}
 #setup .row{display:flex;flex-direction:column;gap:10px}
 #setup .lbl{font-size:18px;color:var(--dim)}
-#setup .ctl{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:22px;padding:8px}
+#setup .ctl{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:26px;padding:16px 12px;background:rgba(255,255,255,.5)}
 #setup .ctl button{width:64px;height:64px;border-radius:16px;background:var(--card);font-size:30px;line-height:1}
 #setup .ctl button:active{background:#e0d9c5}
+#setup .val small{font-size:.36em;font-weight:500;color:var(--dim);margin-left:.2em;letter-spacing:0}
 #setup .val{font-size:56px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #setup .sum{text-align:center;color:var(--dim);font-size:17px;min-height:24px}
 #setup .sum b{color:var(--fg);font-weight:600}
@@ -42,14 +43,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 #setup .presets button.sel{border-color:var(--fg)}
 #setup .presets strong{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #setup .presets span{font-size:13px;color:var(--dim)}
-#setup .bg{align-self:center;color:var(--dim);font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:6px 10px}
 #setup .go{margin-top:20px;height:68px;border-radius:34px;background:var(--acc);color:#000;border:2px solid #b9de2c;font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 #setup .go:active{opacity:.85}
 @media (orientation:landscape) and (max-height:520px){
 #setup{padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:calc(env(safe-area-inset-bottom) + 12px);padding-left:calc(env(safe-area-inset-left) + 28px);padding-right:calc(env(safe-area-inset-right) + 28px)}
 #setup .mid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-content:center;padding:6px 0}
-#setup .presets,#setup .sum,#setup .bg{grid-column:1/-1}
+#setup .presets,#setup .sum{grid-column:1/-1}
 #setup .lbl{font-size:15px}
+#setup .ctl{padding:10px 10px}
 #setup .ctl button{width:48px;height:48px}
 #setup .val{font-size:34px}
 #setup .sum{font-size:15px;min-height:0}
@@ -69,7 +70,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
     <div class="ctl"><button id="durM" aria-label="Moins">−</button><div class="val" id="durV">10 min</div><button id="durP" aria-label="Plus">+</button></div>
   </div>
   <div class="sum" id="sum"></div>
-  <button class="bg" id="bgBtn"></button>
 </div>
 <button class="go" id="go">Démarrer</button>
 </section>
@@ -156,7 +156,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
   function render(){
     if(S.i>S.m*60)S.m=Math.ceil(S.i/60);
     $('intV').textContent=fmt(S.i);
-    $('durV').textContent=S.m+' min';
+    $('durV').innerHTML=S.m+'<small>min</small>';
     var n=Math.floor(S.m*60/S.i);
     $('sum').innerHTML='<b>'+n+'</b> série'+(n>1?'s':'')+' · une toutes les <b>'+fmt(S.i)+'</b>';
     Array.prototype.forEach.call(pr.children,function(b,k){b.classList.toggle('sel',PRESETS[k].i===S.i&&PRESETS[k].m===S.m)});
@@ -224,11 +224,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&R.on&&!R.paused){lock();try{if(ac&&ac.state!=='running')ac.resume();keepOn()}catch(e){}}});
 
   // arrière-plan : son silencieux + commandes de l'écran verrouillé / Dynamic Island
-  var BG=true;try{BG=localStorage.getItem('sport-bg')!=='0'}catch(e){}
+  var BG=true;
   var MS=navigator.mediaSession;
-  function bgLabel(){$('bgBtn').textContent='Continuer en arrière-plan : '+(BG?'oui':'non')+' ›'}
-  $('bgBtn').onclick=function(){BG=!BG;try{localStorage.setItem('sport-bg',BG?'1':'0')}catch(e){}bgLabel();if(out)route()};
-  bgLabel();
   var out=null,msd=null,keepEl=null,fb=false;
   function OUT(){return out||ac.destination}
   function route(){try{out.disconnect();out.connect((BG&&msd&&!fb)?msd:ac.destination)}catch(e){}}
