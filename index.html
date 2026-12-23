@@ -42,12 +42,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #setup .presets button.sel{border-color:var(--fg)}
 #setup .presets strong{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #setup .presets span{font-size:13px;color:var(--dim)}
+#setup .bg{align-self:center;color:var(--dim);font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:6px 10px}
 #setup .go{margin-top:20px;height:68px;border-radius:34px;background:var(--acc);color:#000;font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 #setup .go:active{opacity:.85}
 @media (orientation:landscape) and (max-height:520px){
 #setup{padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:calc(env(safe-area-inset-bottom) + 12px);padding-left:calc(env(safe-area-inset-left) + 28px);padding-right:calc(env(safe-area-inset-right) + 28px)}
 #setup .mid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-content:center;padding:6px 0}
-#setup .presets,#setup .sum{grid-column:1/-1}
+#setup .presets,#setup .sum,#setup .bg{grid-column:1/-1}
 #setup .lbl{font-size:15px}
 #setup .ctl button{width:48px;height:48px}
 #setup .val{font-size:34px}
@@ -68,6 +69,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="ctl"><button id="durM" aria-label="Moins">−</button><div class="val" id="durV">10 min</div><button id="durP" aria-label="Plus">+</button></div>
   </div>
   <div class="sum" id="sum"></div>
+  <button class="bg" id="bgBtn"></button>
 </div>
 <button class="go" id="go">Démarrer</button>
 </section>
@@ -206,6 +208,32 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   function unlock(){try{wl&&wl.release();wl=null}catch(e){}}
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&R.on&&!R.paused)lock()});
 
+  // arrière-plan : son silencieux + commandes de l'écran verrouillé / Dynamic Island
+  var BG=true;try{BG=localStorage.getItem('sport-bg')!=='0'}catch(e){}
+  var keep=null,MS=navigator.mediaSession;
+  function bgLabel(){$('bgBtn').textContent='Continuer en arrière-plan : '+(BG?'oui':'non')+' ›'}
+  $('bgBtn').onclick=function(){BG=!BG;try{localStorage.setItem('sport-bg',BG?'1':'0')}catch(e){}bgLabel()};
+  bgLabel();
+  function keepOn(){if(!BG)return;try{if(!keep){keep=new Audio('audio/silence.mp3');keep.loop=true;keep.setAttribute('playsinline','')}var p=keep.play();p&&p.catch&&p.catch(function(){})}catch(e){}}
+  function keepOff(){try{keep&&keep.pause()}catch(e){}}
+  function msSet(title,sub){
+    if(!MS||!BG)return;
+    try{
+      if(MS.metadata&&MS.metadata.title===title&&MS.metadata.artist===sub)return;
+      MS.metadata=new MediaMetadata({title:title,artist:sub,album:'Sport',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+    }catch(e){}
+  }
+  function msState(st){if(MS&&BG)try{MS.playbackState=st}catch(e){}}
+  function msPos(pos){if(MS&&BG)try{MS.setPositionState({duration:R.iv,position:Math.max(0,Math.min(R.iv,pos)),playbackRate:1})}catch(e){}}
+  function msClear(){if(!MS)return;try{MS.playbackState='none';MS.metadata=null}catch(e){}}
+  try{
+    if(MS){
+      MS.setActionHandler('play',function(){if(R.paused)$('pause').click()});
+      MS.setActionHandler('pause',function(){if(R.on&&!R.paused)$('pause').click()});
+      MS.setActionHandler('stop',function(){stop()});
+    }
+  }catch(e){}
+
   // chrono
   var PREP=5,R={on:false,paused:false,tick:null};
   function startRun(){
@@ -215,7 +243,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     R.iv=S.i;R.rounds=Math.max(1,Math.floor(S.m*60/S.i));R.total=R.rounds*R.iv;
     R.t0=Date.now()+PREP*1000;R.on=true;R.paused=false;R.lastRound=-1;R.lastSec=null;
     $('pause').textContent='Pause';
-    show('run');lock();
+    show('run');lock();keepOn();msState('playing');
     clearInterval(R.tick);R.tick=setInterval(loop,100);loop();
   }
   function flash(){var r=$('run');r.classList.add('flash');setTimeout(function(){r.classList.remove('flash')},450)}
@@ -225,14 +253,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       var c=Math.ceil(-ms/1000);
       $('tag').textContent='Prêt';$('big').textContent=c;$('serie').textContent=R.rounds+' séries · '+fmt(R.iv);
       $('elapsed').textContent='0:00';$('left').textContent=fmt(R.total)+' restant';$('barI').style.width='0';
-      if(R.lastSec!==c){R.lastSec=c;if(c<=5)beep(660,.12,.35)}
+      if(R.lastSec!==c){R.lastSec=c;msSet('Prêt','Départ dans '+c+' s · Sport');if(c<=5)beep(660,.12,.35)}
       return;
     }
     var t=ms/1000;
     if(t>=R.total){finish();return}
     var round=Math.floor(t/R.iv),rem=R.iv-(t-round*R.iv),sec=Math.ceil(rem);
-    if(round!==R.lastRound){R.lastRound=round;R.lastSec=null;beep(990,.5,.5);buzz([200,80,200]);flash();sayRound(round+1)}
-    if(R.lastSec!==sec){R.lastSec=sec;if(sec<=5&&sec>=1&&rem<R.iv-.5)beep(660,.12,.35)}
+    if(round!==R.lastRound){R.lastRound=round;R.lastSec=null;beep(990,.5,.5);buzz([200,80,200]);flash();sayRound(round+1);msPos(t-round*R.iv)}
+    if(R.lastSec!==sec){R.lastSec=sec;msSet(fmt(sec),'Série '+(round+1)+' / '+R.rounds+' · Sport');if(sec<=5&&sec>=1&&rem<R.iv-.5)beep(660,.12,.35)}
     $('tag').textContent='Go';
     $('big').textContent=fmt(sec);
     $('serie').textContent='Série '+(round+1)+' / '+R.rounds;
@@ -244,16 +272,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     clearInterval(R.tick);R.on=false;unlock();
     beep(990,.25,.5);setTimeout(function(){beep(990,.25,.5)},300);setTimeout(function(){beep(1320,.6,.5)},600);buzz([300,100,300,100,500]);
     setTimeout(function(){playVoice('fin',"C'est terminé, bravo !")},1000);
+    msSet('Terminé','Sport');setTimeout(function(){if(!R.on){keepOff();msClear()}},5000);
     $('doneTxt').textContent=R.rounds+' série'+(R.rounds>1?'s':'')+' · '+fmt(R.total);
     show('done');
   }
-  function stop(){clearInterval(R.tick);R.on=false;unlock();try{window.speechSynthesis.cancel()}catch(e){}show('setup')}
+  function stop(){clearInterval(R.tick);R.on=false;unlock();keepOff();msClear();try{window.speechSynthesis.cancel()}catch(e){}show('setup')}
   $('go').onclick=startRun;
   $('stop').onclick=stop;
   $('again').onclick=function(){show('setup')};
   $('pause').onclick=function(){
-    if(!R.paused){R.paused=true;R.pAt=Date.now();clearInterval(R.tick);$('pause').textContent='Reprendre';$('tag').textContent='Pause';unlock()}
-    else{R.t0+=Date.now()-R.pAt;R.paused=false;$('pause').textContent='Pause';lock();R.tick=setInterval(loop,100);loop()}
+    if(!R.paused){R.paused=true;R.pAt=Date.now();clearInterval(R.tick);$('pause').textContent='Reprendre';$('tag').textContent='Pause';unlock();keepOff();msState('paused')}
+    else{R.t0+=Date.now()-R.pAt;R.paused=false;$('pause').textContent='Pause';lock();keepOn();msState('playing');R.tick=setInterval(loop,100);loop()}
   };
 
   if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
