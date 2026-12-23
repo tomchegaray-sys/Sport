@@ -42,7 +42,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #setup .presets button.sel{border-color:var(--fg)}
 #setup .presets strong{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #setup .presets span{font-size:13px;color:var(--dim)}
-#setup .voice{align-self:center;color:var(--dim);font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:6px 10px}
 #setup .go{margin-top:20px;height:68px;border-radius:34px;background:var(--acc);color:#000;font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 #setup .go:active{opacity:.85}
 </style>
@@ -58,7 +57,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="ctl"><button id="durM" aria-label="Moins">−</button><div class="val" id="durV">10 min</div><button id="durP" aria-label="Plus">+</button></div>
   </div>
   <div class="sum" id="sum"></div>
-  <button class="voice" id="voice" hidden></button>
 </div>
 <button class="go" id="go">Démarrer</button>
 </section>
@@ -157,29 +155,30 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     }catch(e){}
   }
   var ORD=['','Première','Deuxième','Troisième','Quatrième','Cinquième','Sixième','Septième','Huitième','Neuvième','Dixième','Onzième','Douzième','Treizième','Quatorzième','Quinzième','Seizième','Dix-septième','Dix-huitième','Dix-neuvième','Vingtième'];
-  var VN=null;try{VN=localStorage.getItem('sport-voice')}catch(e){}
-  function score(v){var n=v.name+' '+v.voiceURI,k=0;if(/^fr[-_]FR/i.test(v.lang))k+=10;if(/premium|enhanced|am[ée]lie|thomas|audrey|aur[ée]lie|siri|neural|natural|online/i.test(n))k+=8;if(/google/i.test(n))k+=5;if(/compact|eloquence|\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(n))k-=12;return k}
-  function frVoices(){try{return speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)}).sort(function(a,b){return score(b)-score(a)})}catch(e){return[]}}
-  function curVoice(){var l=frVoices();for(var i=0;i<l.length;i++)if(l[i].name===VN)return l[i];return l[0]}
-  function voiceLabel(){var b=$('voice'),l=frVoices();if(!l.length){b.hidden=true;return}b.hidden=false;b.textContent='Voix : '+curVoice().name.replace(/\s*\(.*\)/,'')+' ›'}
   function say(txt){
     try{
       var ss=window.speechSynthesis;if(!ss)return;
       ss.cancel();
-      var u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=.96;u.pitch=1;u.volume=1;
-      var v=curVoice();if(v){u.voice=v;u.lang=v.lang}
+      var u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=.96;
+      var v=ss.getVoices().filter(function(x){return /^fr/i.test(x.lang)})[0];if(v)u.voice=v;
       ss.speak(u);
     }catch(e){}
   }
-  function sayRound(n){say(n<=20?ORD[n]+' série':'Série numéro '+n)}
-  $('voice').onclick=function(){
-    var l=frVoices();if(!l.length)return;
-    var c=curVoice(),i=l.indexOf(c);VN=l[(i+1)%l.length].name;
-    try{localStorage.setItem('sport-voice',VN)}catch(e){}
-    voiceLabel();sayRound(2);
-  };
-  try{speechSynthesis.onvoiceschanged=voiceLabel}catch(e){}
-  voiceLabel();setTimeout(voiceLabel,600);
+  var VB={},VF=['fin'];for(var q=1;q<=20;q++)VF.push('s'+q);
+  function loadVoices(){
+    if(!ac)return;
+    VF.forEach(function(k){
+      if(VB[k]||VB['_'+k])return;VB['_'+k]=1;
+      fetch('audio/'+k+'.mp3').then(function(r){return r.arrayBuffer()}).then(function(buf){
+        ac.decodeAudioData(buf,function(d){VB[k]=d},function(){VB['_'+k]=0});
+      }).catch(function(){VB['_'+k]=0});
+    });
+  }
+  function playVoice(k,txt){
+    try{if(ac&&VB[k]&&typeof VB[k]==='object'){var src=ac.createBufferSource();src.buffer=VB[k];src.connect(ac.destination);src.start();return}}catch(e){}
+    if(txt)say(txt);
+  }
+  function sayRound(n){setTimeout(function(){playVoice('s'+n,n<=20?ORD[n]+' série':null)},250)}
   function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
   var wl=null;
   function lock(){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}catch(e){}}
@@ -190,6 +189,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   var PREP=5,R={on:false,paused:false,tick:null};
   function startRun(){
     try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
+    loadVoices();
     try{var w=new SpeechSynthesisUtterance(' ');w.volume=0;w.lang='fr-FR';window.speechSynthesis.speak(w)}catch(e){}
     R.iv=S.i;R.rounds=Math.max(1,Math.floor(S.m*60/S.i));R.total=R.rounds*R.iv;
     R.t0=Date.now()+PREP*1000;R.on=true;R.paused=false;R.lastRound=-1;R.lastSec=null;
@@ -222,6 +222,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   function finish(){
     clearInterval(R.tick);R.on=false;unlock();
     beep(990,.25,.5);setTimeout(function(){beep(990,.25,.5)},300);setTimeout(function(){beep(1320,.6,.5)},600);buzz([300,100,300,100,500]);
+    setTimeout(function(){playVoice('fin',"C'est terminé, bravo !")},1000);
     $('doneTxt').textContent=R.rounds+' série'+(R.rounds>1?'s':'')+' · '+fmt(R.total);
     show('done');
   }
