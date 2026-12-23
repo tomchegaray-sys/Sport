@@ -17,7 +17,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 24px)}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 24px)}
 .screen.on{display:flex}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -44,6 +44,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #setup .presets span{font-size:13px;color:var(--dim)}
 #setup .go{margin-top:20px;height:68px;border-radius:34px;background:var(--acc);color:#000;font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 #setup .go:active{opacity:.85}
+@media (orientation:landscape) and (max-height:520px){
+#setup{padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:calc(env(safe-area-inset-bottom) + 12px);padding-left:calc(env(safe-area-inset-left) + 28px);padding-right:calc(env(safe-area-inset-right) + 28px)}
+#setup .mid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-content:center;padding:6px 0}
+#setup .presets,#setup .sum{grid-column:1/-1}
+#setup .lbl{font-size:15px}
+#setup .ctl button{width:48px;height:48px}
+#setup .val{font-size:34px}
+#setup .sum{font-size:15px;min-height:0}
+#setup .go{height:52px;margin-top:8px;flex-shrink:0}
+#setup .presets button{padding:8px 6px}
+}
 </style>
 <h1>Sport</h1>
 <div class="mid">
@@ -71,7 +82,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #run .center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;width:100%}
 #run .tag{font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 #run.flash .tag{color:#000}
-#run .big{font-size:min(38vw,190px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#run .big{font-size:min(38vw,190px,26vh);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 #run .serie{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums}
 #run .bar{width:100%;height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:28px}
 #run .bar i{display:block;height:100%;width:0;background:var(--fg)}
@@ -80,6 +91,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #run .btns button{flex:1;height:64px;border-radius:32px;border:1px solid var(--line);font-size:17px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:var(--card)}
 #run .btns button:active{background:#e0d9c5}
 #run.flash .btns button{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.3)}
+@media (orientation:landscape) and (max-height:520px){
+#run{padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 28px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 28px)}
+#run .top{font-size:14px}
+#run .center{gap:2px}
+#run .tag{font-size:15px}
+#run .big{font-size:min(30vh,150px)}
+#run .serie{font-size:22px}
+#run .bar{margin-bottom:12px}
+#run .btns button{height:50px;font-size:15px}
+}
 </style>
 <div class="top"><span id="elapsed">0:00</span><span id="left">0:00 restant</span></div>
 <div class="center">
